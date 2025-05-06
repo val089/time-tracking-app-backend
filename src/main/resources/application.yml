@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: time-tracking
+  datasource:
+    url: jdbc:postgresql://localhost:5433/time_tracking
+    username: admin
+    password: admin
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+
+server:
+  port: 8080
