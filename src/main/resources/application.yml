@@ -11,6 +11,11 @@ spring:
     show-sql: true
     properties:
       hibernate.format_sql: true
+  autoconfigure:
+    exclude:
+      #  disable Spring Security autoconfiguration, TODO: add security later
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
 
 server:
   port: 8080
