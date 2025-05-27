@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+//TODO: move functions to service layer for better separation of concerns
 @RestController
 @RequestMapping("/api/work-hours")
 public class WorkHoursController {
@@ -128,6 +129,7 @@ public class WorkHoursController {
     }
     
     // Helper method to convert Entity to DTO
+    // TODO: use here DozerMapper or MapStruct for better performance and maintainability
     private WorkHoursDTO convertToDTO(WorkHours workHours) {
         WorkHoursDTO dto = new WorkHoursDTO();
         dto.setId(workHours.getId());
