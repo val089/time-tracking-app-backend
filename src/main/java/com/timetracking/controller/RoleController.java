@@ -1,7 +1,7 @@
 package com.timetracking.controller;
 
 import com.timetracking.entity.Role;
-import com.timetracking.repository.RoleRepository;
+import com.timetracking.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +15,11 @@ import java.util.List;
 public class RoleController {
 
     @Autowired
-    private RoleRepository roleRepository;
+    private RoleService roleService;
 
     @GetMapping
     public ResponseEntity<List<Role>> getAllRoles() {
-        List<Role> roles = roleRepository.findAll();
+        List<Role> roles = roleService.getAllRoles();;
         return ResponseEntity.ok(roles);
     }
 }

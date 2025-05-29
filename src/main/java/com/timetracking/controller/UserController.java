@@ -1,7 +1,8 @@
 package com.timetracking.controller;
 
 import com.timetracking.entity.User;
-import com.timetracking.repository.UserRepository;
+import com.timetracking.service.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +16,11 @@ import java.util.List;
 public class UserController {
 
     @Autowired
-    private UserRepository userRepository;
+    private UserService userService;
 
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = userRepository.findAll();
+        List<User> users = userService.getAllUsers();
         return ResponseEntity.ok(users);
     }
 }

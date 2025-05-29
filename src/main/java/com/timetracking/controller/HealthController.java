@@ -20,11 +20,11 @@ public class HealthController {
     @GetMapping
     public ResponseEntity<Map<String, Object>> healthCheck() {
         Map<String, Object> status = new HashMap<>();
-        
+
         // Sprawdzenie stanu aplikacji
         status.put("status", "UP");
         status.put("timestamp", System.currentTimeMillis());
-        
+
         // Sprawdzenie połączenia z bazą danych
         try {
             Integer result = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
@@ -33,7 +33,7 @@ public class HealthController {
             status.put("database", "DOWN");
             status.put("database_error", e.getMessage());
         }
-        
+
         return ResponseEntity.ok(status);
     }
 }
