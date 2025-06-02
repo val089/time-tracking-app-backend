@@ -43,9 +43,9 @@ CREATE INDEX idx_work_hours_date ON work_hours(work_date);
 CREATE INDEX idx_user_roles_user_id ON user_roles(user_id);
 CREATE INDEX idx_user_roles_role_id ON user_roles(role_id);
 
--- Wstawienie domyślnych ról
+-- Wstawienie domyślnych ról (zgodnie z konwencją Spring Security z prefiksem 'ROLE_')
 
-INSERT INTO roles (name) VALUES ('ADMIN'), ('USER');
+INSERT INTO roles (name) VALUES ('ROLE_ADMIN'), ('ROLE_USER');
 
 -- Wstawienie użytkownika admina z zahashowanym hasłem: "admin"
 -- Używamy BCrypt hash dla hasła "admin"
