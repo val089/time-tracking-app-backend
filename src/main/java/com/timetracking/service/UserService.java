@@ -43,6 +43,16 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    public User deleteRoleFromUser(Integer id, String roleName) {
+        log.info("Deleting role {} from user id {}", roleName, id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new RuntimeException("Role not found with name: " + roleName));
+        user.getRoles().remove(role);
+        return userRepository.save(user);
+    }
+
     public User getUserByUsername(String username) {
     log.info("Fetching user by username: {}", username);
         return userRepository.findByUsername(username)

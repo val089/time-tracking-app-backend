@@ -40,6 +40,12 @@ public class UserController {
         return ResponseEntity.ok(updatedUser);
     }
 
+    @PostMapping("/role/deletefromuser/{id}")
+    public ResponseEntity<User> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
+        User updatedUser = userService.deleteRoleFromUser(id, role.getName());
+        return ResponseEntity.ok(updatedUser);
+    }
+
     @PutMapping("/{id}")
     public String editUser(@PathVariable Integer id, @RequestBody User userDetails) {
         User updatedUser = userService.editUser(id, userDetails);
