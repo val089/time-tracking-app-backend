@@ -7,6 +7,7 @@ import com.timetracking.service.WorkHoursService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,12 +20,14 @@ public class WorkHoursController {
     private WorkHoursService workHoursService;
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<List<WorkHoursDTO>> getAllWorkHours() {
         List<WorkHoursDTO> workHoursDTOs = workHoursService.getAllWorkHours();
         return ResponseEntity.ok(workHoursDTOs);
     }
 
     @GetMapping("/user/{userId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or #userId == authentication.principal.id")
     public ResponseEntity<List<WorkHoursDTO>> getWorkHoursByUserId(@PathVariable Integer userId) {
         return workHoursService.getWorkHoursByUserId(userId)
                 .map(ResponseEntity::ok)
@@ -33,6 +36,7 @@ public class WorkHoursController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or #workHoursRequest.userId == authentication.principal.id")
     public ResponseEntity<?> addWorkHours(@RequestBody WorkHoursRequest workHoursRequest) {
         return workHoursService.addWorkHours(workHoursRequest)
         .<ResponseEntity<?>>map(dto -> ResponseEntity.status(HttpStatus.CREATED).body(dto))
@@ -41,6 +45,7 @@ public class WorkHoursController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or @workHoursSecurityCheck.checkWorkHoursAccess(#id)")
     public ResponseEntity<?> updateWorkHours(
             @PathVariable Integer id,
             @RequestBody WorkHoursRequest workHoursRequest) {
@@ -61,6 +66,7 @@ public class WorkHoursController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or @workHoursSecurityCheck.checkWorkHoursAccess(#id)")
     public ResponseEntity<?> deleteWorkHours(@PathVariable Integer id) {
         boolean deleted = workHoursService.deleteWorkHours(id);
 

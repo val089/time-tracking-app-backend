@@ -11,11 +11,15 @@ spring:
     show-sql: true
     properties:
       hibernate.format_sql: true
-  autoconfigure:
-    exclude:
-      #  disable Spring Security autoconfiguration, TODO: add security later
-      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
-      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+  # Security is now enabled and configured in WebSecurityConfig class
 
 server:
   port: 8080
+
+# JWT Configuration
+app:
+  jwt:
+    # Secret key used for signing JWT tokens (in a real application, use a more secure key)
+    secret: '4B6250655368566D597133743677397A24432646294A404D635166546A576E5A'
+    # Token expiration time (1 day in milliseconds)
+    expirationMs: 86400000

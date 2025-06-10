@@ -27,7 +27,7 @@ public class HealthController {
 
         // Sprawdzenie połączenia z bazą danych
         try {
-            Integer result = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
             status.put("database", "UP");
         } catch (Exception e) {
             status.put("database", "DOWN");
