@@ -23,52 +23,58 @@ import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 
 /**
- * Klasa pomocnicza do generowania i weryfikowania tokenów JWT.
+ * Klasa narzędziowa do pracy z tokenami JWT.
+ * JWT (JSON Web Token) to standard używany do bezpiecznej wymiany informacji.
  */
 @Component
 public class JwtUtils {
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
+    // Sekretny klucz użyty do podpisywania tokenów JWT, pobrany z konfiguracji
     @Value("${app.jwt.secret}")
     private String jwtSecret;
 
+    // Czas ważności tokenu JWT w milisekundach, pobrany z konfiguracji
     @Value("${app.jwt.expirationMs}")
     private int jwtExpirationMs;
 
     /**
-     * Generuje token JWT na podstawie informacji o uwierzytelnionym użytkowniku.
-     *
-     * @param authentication obiekt Authentication zawierający dane zalogowanego użytkownika
-     * @return wygenerowany token JWT
+     * Generuje token JWT po udanym logowaniu użytkownika.
+     * 
+     * @param authentication obiekt zawierający dane zalogowanego użytkownika
+     * @return wygenerowany token JWT w formie stringa
      */
     public String generateJwtToken(Authentication authentication) {
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
 
-        // Dodanie roli użytkownika do JWT claims
+        // Dodanie informacji o rolach użytkownika do tokenu
         Map<String, Object> claims = new HashMap<>();
         claims.put("roles", userPrincipal.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList()));
 
+        // Budowanie tokenu JWT
         return Jwts.builder()
-                .setClaims(claims)
-                .setSubject((userPrincipal.getUsername()))
-                .setIssuedAt(new Date())
-                .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(getSigningKey(), SignatureAlgorithm.HS512)
-                .compact();
+                .setClaims(claims)                             // Dodanie ról
+                .setSubject(userPrincipal.getUsername())       // Nazwa użytkownika
+                .setIssuedAt(new Date())                       // Czas wystawienia
+                .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs)) // Czas wygaśnięcia
+                .signWith(getSigningKey(), SignatureAlgorithm.HS512)  // Podpisanie tokenu
+                .compact();                                   // Konwersja na string
     }
 
+    /**
+     * Tworzy klucz do podpisywania tokenów JWT.
+     */
     private Key getSigningKey() {
-        // Używamy klucza 512-bitowego (64 bajtów) dla HMAC-SHA512
         return Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
 
     /**
      * Pobiera nazwę użytkownika z tokenu JWT.
-     *
+     * 
      * @param token token JWT
-     * @return nazwa użytkownika
+     * @return nazwa użytkownika zapisana w tokenie
      */
     public String getUserNameFromJwtToken(String token) {
         return Jwts.parserBuilder()
@@ -80,25 +86,28 @@ public class JwtUtils {
     }
 
     /**
-     * Sprawdza, czy token JWT jest poprawny.
-     *
-     * @param authToken token JWT do walidacji
-     * @return true, jeśli token jest poprawny, w przeciwnym wypadku false
+     * Sprawdza, czy token JWT jest prawidłowy.
+     * 
+     * @param token token JWT do weryfikacji
+     * @return true jeśli token jest prawidłowy, false w przeciwnym przypadku
      */
-    public boolean validateJwtToken(String authToken) {
+    public boolean validateJwtToken(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(authToken);
+            // Próba sparsowania tokenu - jeśli się powiedzie, token jest prawidłowy
+            Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token);
             return true;
         } catch (MalformedJwtException e) {
-            logger.error("Invalid JWT token: {}", e.getMessage());
+            logger.error("Nieprawidłowy token JWT: {}", e.getMessage());
         } catch (ExpiredJwtException e) {
-            logger.error("JWT token is expired: {}", e.getMessage());
+            logger.error("Token JWT wygasł: {}", e.getMessage());
         } catch (UnsupportedJwtException e) {
-            logger.error("JWT token is unsupported: {}", e.getMessage());
+            logger.error("Token JWT nie jest obsługiwany: {}", e.getMessage());
         } catch (IllegalArgumentException e) {
-            logger.error("JWT claims string is empty: {}", e.getMessage());
+            logger.error("Ciąg claims JWT jest pusty: {}", e.getMessage());
         }
-
         return false;
     }
 }

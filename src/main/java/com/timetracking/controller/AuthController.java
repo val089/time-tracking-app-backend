@@ -118,28 +118,11 @@ public class AuthController {
             user.setLastName(signUpRequest.getLastName());
         }
 
-        Set<String> strRoles = signUpRequest.getRoles();
+        // Przypisanie roli USER do nowego użytkownika - zawsze tylko ROLE_USER
         Set<Role> roles = new HashSet<>();
-
-        if (strRoles == null || strRoles.isEmpty()) {
-            // Domyślnie nowy użytkownik otrzymuje rolę USER
-            Role userRole = roleRepository.findByName(ERole.ROLE_USER.name())
-                    .orElseThrow(() -> new RuntimeException("Error: Role USER is not found."));
-            roles.add(userRole);
-        } else {
-            // Przypisywanie ról na podstawie danych z żądania
-            strRoles.forEach(role -> {
-                if ("admin".equalsIgnoreCase(role)) {
-                    Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN.name())
-                            .orElseThrow(() -> new RuntimeException("Error: Role ADMIN is not found."));
-                    roles.add(adminRole);
-                } else {
-                    Role userRole = roleRepository.findByName(ERole.ROLE_USER.name())
-                            .orElseThrow(() -> new RuntimeException("Error: Role USER is not found."));
-                    roles.add(userRole);
-                }
-            });
-        }
+        Role userRole = roleRepository.findByName(ERole.ROLE_USER.name())
+                .orElseThrow(() -> new RuntimeException("Error: Role USER is not found."));
+        roles.add(userRole);
 
         user.setRoles(roles);
         userRepository.save(user);

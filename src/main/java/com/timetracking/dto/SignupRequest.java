@@ -8,8 +8,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Set;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -34,7 +32,4 @@ public class SignupRequest {
     
     @Size(max = 100, message = "Last name must be at most 100 characters")
     private String lastName;
-    
-    // Role użytkownika (opcjonalne)
-    private Set<String> roles;
 }

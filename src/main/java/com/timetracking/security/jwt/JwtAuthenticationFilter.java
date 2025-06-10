@@ -20,8 +20,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.timetracking.security.service.UserDetailsServiceImpl;
 
 /**
- * Filtr, który przechwytuje wszystkie żądania HTTP i sprawdza, czy zawierają
- * poprawny token JWT. Jeśli tak, ustawia uwierzytelnienie w kontekście bezpieczeństwa.
+ * Filtr sprawdzający tokeny JWT w żądaniach przychodzących.
+ * Uruchamiany dla każdego żądania HTTP przychodzącego do aplikacji.
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
@@ -36,31 +36,44 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         try {
+            // 1. Pobierz token JWT z nagłówka Authorization
             String jwt = parseJwt(request);
+            
+            // 2. Jeśli token istnieje i jest prawidłowy
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
+                // 3. Pobierz nazwę użytkownika z tokenu
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
 
+                // 4. Załaduj dane użytkownika
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                
+                // 5. Utwórz obiekt uwierzytelnienia
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());
+                
+                // 6. Ustaw dodatkowe informacje o żądaniu
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
+                // 7. Ustaw uwierzytelnienie w kontekście bezpieczeństwa
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e);
+            logger.error("Nie można ustawić uwierzytelnienia użytkownika: {}", e.getMessage());
         }
 
+        // Kontynuuj łańcuch filtrów
         filterChain.doFilter(request, response);
     }
 
     /**
-     * Wyciąga token JWT z nagłówka Authorization.
+     * Pobiera token JWT z nagłówka Authorization.
+     * Format nagłówka: "Bearer token"
      */
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
 
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
+            // Usuń prefix "Bearer " i zwróć sam token
             return headerAuth.substring(7);
         }
 
