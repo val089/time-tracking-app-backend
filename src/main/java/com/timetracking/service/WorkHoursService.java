@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import com.timetracking.dto.WorkHoursDTO;
@@ -13,6 +14,7 @@ import com.timetracking.entity.User;
 import com.timetracking.entity.WorkHours;
 import com.timetracking.repository.UserRepository;
 import com.timetracking.repository.WorkHoursRepository;
+import com.timetracking.security.SecurityUtils;
 
 @Service
 public class WorkHoursService {
@@ -24,15 +26,33 @@ public class WorkHoursService {
     private WorkHoursRepository workHoursRepository;
 
     public List<WorkHoursDTO> getAllWorkHours() {
-        List<WorkHours> workHours = workHoursRepository.findAll();
-        // Konwersja encji na DTOs, aby uniknąć problemów z serializacją
-        return workHours.stream().map(this::convertToDTO).collect(Collectors.toList());
+        // Sprawdzamy czy użytkownik jest administratorem
+        if (SecurityUtils.isAdmin()) {
+            // Administrator widzi wszystkie wpisy
+            List<WorkHours> workHours = workHoursRepository.findAll();
+            return workHours.stream().map(this::convertToDTO).collect(Collectors.toList());
+        } else {
+            // Zwykły użytkownik widzi tylko swoje wpisy
+            Integer currentUserId = SecurityUtils.getCurrentUserId();
+            if (currentUserId == null) {
+                throw new AccessDeniedException("Nie jesteś zalogowany");
+            }
+            
+            List<WorkHours> workHours = workHoursRepository.findByUserId(currentUserId);
+            return workHours.stream().map(this::convertToDTO).collect(Collectors.toList());
+        }
     }
 
     public Optional<List<WorkHoursDTO>> getWorkHoursByUserId(Integer userId) {
         // Sprawdzenie czy użytkownik istnieje
         if (!userRepository.existsById(userId)) {
             return Optional.empty(); // User not found
+        }
+
+        // Sprawdzenie uprawnień - zwykły użytkownik może przeglądać tylko swoje godziny pracy
+        Integer currentUserId = SecurityUtils.getCurrentUserId();
+        if (!SecurityUtils.isAdmin() && !userId.equals(currentUserId)) {
+            throw new AccessDeniedException("Nie masz dostępu do godzin pracy innego użytkownika");
         }
 
         // Pobranie godzin pracy dla danego użytkownika
@@ -53,6 +73,12 @@ public class WorkHoursService {
         }
 
         User user = userOptional.get();
+        
+        // Sprawdzenie uprawnień - zwykły użytkownik może dodać wpisy tylko dla siebie
+        Integer currentUserId = SecurityUtils.getCurrentUserId();
+        if (!SecurityUtils.isAdmin() && !request.getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Nie możesz dodać godzin pracy dla innego użytkownika");
+        }
 
         // Utworzenie nowego wpisu godzin pracy
         WorkHours workHours = new WorkHours();
@@ -82,6 +108,22 @@ public class WorkHoursService {
 
         User user = userOptional.get();
         WorkHours workHours = workHoursOptional.get();
+        
+        // Sprawdzenie uprawnień
+        Integer currentUserId = SecurityUtils.getCurrentUserId();
+        
+        // Sprawdzenie czy użytkownik ma uprawnienia do edycji tego wpisu godzin pracy
+        if (!SecurityUtils.isAdmin()) {
+            // Zwykły użytkownik może edytować tylko swoje wpisy
+            if (!workHours.getUser().getId().equals(currentUserId)) {
+                throw new AccessDeniedException("Nie możesz edytować cudzych godzin pracy");
+            }
+            
+            // Zwykły użytkownik nie może zmienić przypisania wpisu do innego użytkownika
+            if (!request.getUserId().equals(currentUserId)) {
+                throw new AccessDeniedException("Nie możesz przypisać godzin pracy innemu użytkownikowi");
+            }
+        }
 
         // Aktualizacja danych
         workHours.setUser(user);
@@ -97,8 +139,19 @@ public class WorkHoursService {
 
     public boolean deleteWorkHours(Integer id) {
         // Sprawdzenie czy wpis godzin pracy istnieje
-        if (!workHoursRepository.existsById(id)) {
+        Optional<WorkHours> workHoursOptional = workHoursRepository.findById(id);
+        if (workHoursOptional.isEmpty()) {
             return false; // Work hours entry not found
+        }
+        
+        WorkHours workHours = workHoursOptional.get();
+        
+        // Sprawdzenie uprawnień - zwykły użytkownik może usuwać tylko swoje wpisy
+        if (!SecurityUtils.isAdmin()) {
+            Integer currentUserId = SecurityUtils.getCurrentUserId();
+            if (!workHours.getUser().getId().equals(currentUserId)) {
+                throw new AccessDeniedException("Nie możesz usunąć cudzych godzin pracy");
+            }
         }
 
         // Usunięcie wpisu

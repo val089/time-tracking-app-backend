@@ -11,28 +11,42 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Implementacja interfejsu UserDetailsService z Spring Security.
- * Klasa ta jest odpowiedzialna za ładowanie danych użytkownika z bazy danych
- * w celu uwierzytelnienia.
+ * 
+ * Ta klasa odpowiada za ładowanie danych użytkownika podczas procesu uwierzytelniania.
+ * Spring Security używa jej do odnajdywania użytkowników w systemie.
+ * 
+ * Jest to jeden z najważniejszych komponentów w systemie uwierzytelniania,
+ * ponieważ łączy nasze źródło danych użytkowników (bazę danych) z mechanizmem
+ * uwierzytelniania Spring Security.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
+    
+    // Wstrzykiwanie repozytorium użytkowników
     @Autowired
     UserRepository userRepository;
 
     /**
      * Ładuje dane użytkownika na podstawie nazwy użytkownika.
-     * Metoda ta jest wywoływana przez Spring Security podczas uwierzytelniania użytkownika.
+     * 
+     * Ta metoda jest wywoływana przez Spring Security podczas próby uwierzytelnienia.
+     * Jej zadaniem jest:
+     * 1. Odnalezienie użytkownika w bazie danych
+     * 2. Jeśli użytkownik istnieje, zwrócenie obiektu UserDetails
+     * 3. Jeśli użytkownik nie istnieje, zgłoszenie wyjątku UsernameNotFoundException
      *
-     * @param username nazwa użytkownika
-     * @return obiekt UserDetails zawierający dane użytkownika potrzebne do uwierzytelnienia
-     * @throws UsernameNotFoundException jeśli użytkownik o podanej nazwie nie został znaleziony
+     * @param username nazwa użytkownika (login)
+     * @return obiekt UserDetails zawierający dane użytkownika
+     * @throws UsernameNotFoundException jeśli użytkownik nie został znaleziony
      */
     @Override
     @Transactional
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        // Szukamy użytkownika w bazie danych
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User Not Found with username: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("Nie znaleziono użytkownika o nazwie: " + username));
 
+        // Konwertujemy naszą encję User na obiekt UserDetails
         return UserDetailsImpl.build(user);
     }
 }
