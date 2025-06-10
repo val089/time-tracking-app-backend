@@ -63,10 +63,13 @@ public class WebSecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> 
+            .authorizeHttpRequests(auth ->
                 auth.requestMatchers("/api/auth/**").permitAll()
                     .requestMatchers("/api/health/**").permitAll()
                     .requestMatchers("/api/test/**").permitAll()
+                    .requestMatchers("/api/users/**").hasAnyAuthority("ROLE_ADMIN") // GET, DELETE
+                    .requestMatchers("/api/roles/**").hasAnyAuthority("ROLE_ADMIN") // PUT, POST, DELETE, PUT
+                    .requestMatchers("/api/work-hours/**").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN") // GET, POST, PUT
                     .anyRequest().authenticated()
             );
         

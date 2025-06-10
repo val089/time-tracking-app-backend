@@ -1,3 +1,7 @@
+-- init.sql jest używany tylko podczas pierwszego uruchomienia kontenera
+-- PostgreSQL z Dockera, ale nie jest uruchamiany ponownie 
+-- przy każdym starcie aplikacji.
+
 -- Tworzenie tabel
 
 CREATE TABLE roles (
@@ -53,12 +57,12 @@ INSERT INTO roles (name) VALUES ('ROLE_ADMIN'), ('ROLE_USER');
 INSERT INTO users (username, email, password, first_name, last_name)
 VALUES ('admin', 'admin@example.com', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'Admin', 'User');
 
--- Przypisanie roli ADMIN dla użytkownika admin
+-- Przypisanie roli ROLE_ADMIN dla użytkownika admin
 
 INSERT INTO user_roles (user_id, role_id)
 VALUES (
     (SELECT id FROM users WHERE username = 'admin'),
-    (SELECT id FROM roles WHERE name = 'ADMIN')
+    (SELECT id FROM roles WHERE name = 'ROLE_ADMIN')
 );
 
 -- Tworzenie funkcji do automatycznej aktualizacji pola updated_at
