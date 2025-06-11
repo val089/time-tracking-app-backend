@@ -35,21 +35,36 @@ public class UserController {
     }
 
     @PostMapping("/role/addtouser/{id}")
-    public ResponseEntity<User> addRoleToUser(@PathVariable Integer id, @RequestBody Role role) {
-        User updatedUser = userService.addRoleToUser(id, role.getName());
-        return ResponseEntity.ok(updatedUser);
+    public ResponseEntity<?> addRoleToUser(@PathVariable Integer id, @RequestBody Role role) {
+        try {
+            User updatedUser = userService.addRoleToUser(id, role.getName());
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
     }
 
     @PostMapping("/role/deletefromuser/{id}")
-    public ResponseEntity<User> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
-        User updatedUser = userService.deleteRoleFromUser(id, role.getName());
-        return ResponseEntity.ok(updatedUser);
+    public ResponseEntity<?> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
+        try {
+            User updatedUser = userService.deleteRoleFromUser(id, role.getName());
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
-    public String editUser(@PathVariable Integer id, @RequestBody User userDetails) {
-        User updatedUser = userService.editUser(id, userDetails);
-        return "User with id " + id + " updated successfully: " + updatedUser;
+    public ResponseEntity<?> editUser(@PathVariable Integer id, @RequestBody User userDetails) {
+        try {
+            User updatedUser = userService.editUser(id, userDetails);
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
