@@ -11,6 +11,7 @@ import com.timetracking.entity.Role;
 import com.timetracking.entity.User;
 import com.timetracking.repository.RoleRepository;
 import com.timetracking.repository.UserRepository;
+import com.timetracking.security.ERole;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,9 +35,16 @@ public class UserService {
     }
 
     public User addRoleToUser(Integer id, String roleName) {
-        log.info("Adding role {} to user id {}", roleName, id);
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));
+        .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));
+
+        boolean isRoleExistsInUser = user.getRoles().stream()
+                .anyMatch(role -> role.getName().equals(roleName));
+
+        if (isRoleExistsInUser) {
+            throw new RuntimeException("Role with name " + roleName + " already exists in user with id " + id);
+        }
+
         Role role = roleRepository.findByName(roleName)
                 .orElseThrow(() -> new RuntimeException("Role not found with name: " + roleName));
         user.getRoles().add(role);
@@ -44,6 +52,11 @@ public class UserService {
     }
 
     public User deleteRoleFromUser(Integer id, String roleName) {
+        if (ERole.ROLE_ADMIN.name().equals(roleName) || ERole.ROLE_USER.name().equals(roleName)) {
+            log.warn("Attempted to delete a protected role: {}", roleName);
+            throw new RuntimeException("Attempted to delete a protected role: " + roleName);
+        }
+
         log.info("Deleting role {} from user id {}", roleName, id);
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));

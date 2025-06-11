@@ -59,11 +59,14 @@ public class DataInitializer implements CommandLineRunner {
             adminUser.setFirstName("Admin");
             adminUser.setLastName("User");
             
-            // Przypisanie roli ADMIN
+            // Przypisanie roli ADMIN i USER
             Set<Role> roles = new HashSet<>();
             Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN.name())
                     .orElseThrow(() -> new RuntimeException("Error: Role ADMIN is not found."));
+            Role userRole = roleRepository.findByName(ERole.ROLE_USER.name())
+                    .orElseThrow(() -> new RuntimeException("Error: Role USER is not found."));
             roles.add(adminRole);
+            roles.add(userRole);
             adminUser.setRoles(roles);
             
             // Zapisanie użytkownika
@@ -72,6 +75,58 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("Admin user created successfully!");
         } else {
             System.out.println("Admin user already exists.");
+        }
+
+        // Tworzenie przykładowych użytkowników z UsersExample.md
+        createExampleUsersIfNotExist();
+    }
+
+    /**
+     * Tworzy przykładowych użytkowników z pliku UsersExample.md, jeśli nie istnieją.
+     */
+    private void createExampleUsersIfNotExist() {
+        Role userRole = roleRepository.findByName(ERole.ROLE_USER.name())
+                .orElseThrow(() -> new RuntimeException("Error: Role USER is not found."));
+
+        // Lista przykładowych użytkowników do utworzenia
+        String[][] exampleUsers = {
+                {"user1", "password123", "user1@example.com", "Jan", "Kowalski"},
+                {"user2", "password123", "user2@example.com", "Anna", "Nowak"},
+                {"manager1", "manager123", "manager1@example.com", "Piotr", "Manager"},
+                {"dev1", "developer123", "dev1@example.com", "Michał", "Developer"},
+                {"tester1", "tester123", "tester1@example.com", "Katarzyna", "Tester"},
+                {"projectmanager", "project123", "pm@example.com", "Adam", "ProjectManager"}
+        };
+
+        for (String[] userData : exampleUsers) {
+            String username = userData[0];
+            String password = userData[1];
+            String email = userData[2];
+            String firstName = userData[3];
+            String lastName = userData[4];
+
+            // Sprawdź czy użytkownik już istnieje
+            if (userRepository.findByUsername(username).isEmpty()) {
+                User user = new User(
+                        username,
+                        email,
+                        passwordEncoder.encode(password)
+                );
+                user.setFirstName(firstName);
+                user.setLastName(lastName);
+
+                // Przypisanie roli USER
+                Set<Role> roles = new HashSet<>();
+                roles.add(userRole);
+                user.setRoles(roles);
+
+                // Zapisanie użytkownika
+                userRepository.save(user);
+
+                System.out.println("Example user '" + username + "' created successfully!");
+            } else {
+                System.out.println("Example user '" + username + "' already exists.");
+            }
         }
     }
 }
