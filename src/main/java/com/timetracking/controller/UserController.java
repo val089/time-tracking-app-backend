@@ -1,7 +1,9 @@
 package com.timetracking.controller;
 
+import com.timetracking.dto.UserDTO;
 import com.timetracking.entity.Role;
 import com.timetracking.entity.User;
+import com.timetracking.mapper.UserMapper;
 import com.timetracking.service.UserService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,21 +29,26 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+    
+    @Autowired
+    private UserMapper userMapper;
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
+    public ResponseEntity<List<UserDTO>> getAllUsers() {
         List<User> users = userService.getAllUsers();
-        return ResponseEntity.ok(users);
+        List<UserDTO> userDTOs = userMapper.toDTOList(users);
+        return ResponseEntity.ok(userDTOs);
     }
 
     @PostMapping("/role/addtouser/{id}")
     public ResponseEntity<?> addRoleToUser(@PathVariable Integer id, @RequestBody Role role) {
         try {
             User updatedUser = userService.addRoleToUser(id, role.getName());
-            return ResponseEntity.ok(updatedUser);
+            UserDTO userDTO = userMapper.toDTO(updatedUser);
+            return ResponseEntity.ok(userDTO);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
+                    .body("Błąd: " + e.getMessage());
         }
     }
 
@@ -49,21 +56,27 @@ public class UserController {
     public ResponseEntity<?> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
         try {
             User updatedUser = userService.deleteRoleFromUser(id, role.getName());
-            return ResponseEntity.ok(updatedUser);
+            UserDTO userDTO = userMapper.toDTO(updatedUser);
+            return ResponseEntity.ok(userDTO);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
+                    .body("Błąd: " + e.getMessage());
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> editUser(@PathVariable Integer id, @RequestBody User userDetails) {
+    public ResponseEntity<?> editUser(@PathVariable Integer id, @RequestBody UserDTO userDetails) {
         try {
-            User updatedUser = userService.editUser(id, userDetails);
-            return ResponseEntity.ok(updatedUser);
+            // Konwertuj DTO na Entity
+            User userEntity = userMapper.toEntity(userDetails);
+            userEntity.setId(id); // Upewnij się, że ID jest ustawione
+            
+            User updatedUser = userService.editUser(id, userEntity);
+            UserDTO userDTO = userMapper.toDTO(updatedUser);
+            return ResponseEntity.ok(userDTO);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
+                    .body("Błąd: " + e.getMessage());
         }
     }
 

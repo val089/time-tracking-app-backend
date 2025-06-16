@@ -1,6 +1,8 @@
 package com.timetracking.controller;
 
+import com.timetracking.dto.RoleDTO;
 import com.timetracking.entity.Role;
+import com.timetracking.mapper.RoleMapper;
 import com.timetracking.service.RoleService;
 import com.timetracking.security.ERole;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,23 +25,34 @@ public class RoleController {
 
     @Autowired
     private RoleService roleService;
+    
+    @Autowired
+    private RoleMapper roleMapper;
 
     @GetMapping
-    public ResponseEntity<List<Role>> getAllRoles() {
-        List<Role> roles = roleService.getAllRoles();;
-        return ResponseEntity.ok(roles);
+    public ResponseEntity<List<RoleDTO>> getAllRoles() {
+        List<Role> roles = roleService.getAllRoles();
+        List<RoleDTO> roleDTOs = roleMapper.toDTOList(roles);
+        return ResponseEntity.ok(roleDTOs);
     }
 
     @PostMapping
-    public ResponseEntity<?> saveRole(@RequestBody Role role) {
-        Role savedRole = roleService.saveRole(role);
+    public ResponseEntity<?> saveRole(@RequestBody RoleDTO roleDTO) {
+        try {
+            Role roleEntity = roleMapper.toEntity(roleDTO);
+            Role savedRole = roleService.saveRole(roleEntity);
 
-        if (savedRole == null) {
+            if (savedRole == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Role with name " + roleDTO.getName() + " already exists");
+            }
+
+            RoleDTO savedRoleDTO = roleMapper.toDTO(savedRole);
+            return ResponseEntity.ok(savedRoleDTO);
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Role with name " + role.getName() + " already exists");
+                    .body("Błąd: " + e.getMessage());
         }
-
-        return ResponseEntity.ok(savedRole);
     }
 
     @DeleteMapping("/{id}")
