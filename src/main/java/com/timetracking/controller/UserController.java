@@ -62,7 +62,7 @@ public class UserController {
     public ResponseEntity<UserDTO> editUser(@PathVariable Integer id, @RequestBody UserDTO userDetails) {
         User userEntity = userMapper.toEntity(userDetails);
         userEntity.setId(id);
-        
+
         User updatedUser = userService.editUser(id, userEntity);
         UserDTO userDTO = userMapper.toDTO(updatedUser);
         return ResponseEntity.ok(userDTO);
