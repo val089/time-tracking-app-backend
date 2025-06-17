@@ -2,7 +2,6 @@ package com.timetracking.service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,6 +11,7 @@ import com.timetracking.dto.WorkHoursDTO;
 import com.timetracking.dto.WorkHoursRequest;
 import com.timetracking.entity.User;
 import com.timetracking.entity.WorkHours;
+import com.timetracking.mapper.WorkHoursMapper;
 import com.timetracking.repository.UserRepository;
 import com.timetracking.repository.WorkHoursRepository;
 import com.timetracking.security.SecurityUtils;
@@ -25,12 +25,15 @@ public class WorkHoursService {
     @Autowired
     private WorkHoursRepository workHoursRepository;
 
+    @Autowired
+    private WorkHoursMapper workHoursMapper;
+
     public List<WorkHoursDTO> getAllWorkHours() {
         // Sprawdzamy czy użytkownik jest administratorem
         if (SecurityUtils.isAdmin()) {
             // Administrator widzi wszystkie wpisy
             List<WorkHours> workHours = workHoursRepository.findAll();
-            return workHours.stream().map(this::convertToDTO).collect(Collectors.toList());
+            return workHoursMapper.toDTOList(workHours);
         } else {
             // Zwykły użytkownik widzi tylko swoje wpisy
             Integer currentUserId = SecurityUtils.getCurrentUserId();
@@ -39,7 +42,7 @@ public class WorkHoursService {
             }
             
             List<WorkHours> workHours = workHoursRepository.findByUserId(currentUserId);
-            return workHours.stream().map(this::convertToDTO).collect(Collectors.toList());
+            return workHoursMapper.toDTOList(workHours);
         }
     }
 
@@ -58,9 +61,7 @@ public class WorkHoursService {
         // Pobranie godzin pracy dla danego użytkownika
         List<WorkHours> workHours = workHoursRepository.findByUserId(userId);
 
-        List<WorkHoursDTO> workHoursDTOs = workHours.stream()
-        .map(this::convertToDTO)
-        .collect(Collectors.toList());
+        List<WorkHoursDTO> workHoursDTOs = workHoursMapper.toDTOList(workHours);
 
         return Optional.of(workHoursDTOs);
     }
@@ -90,7 +91,7 @@ public class WorkHoursService {
         // Zapisanie w bazie danych
         WorkHours saved = workHoursRepository.save(workHours);
 
-        return Optional.of(convertToDTO(saved));
+        return Optional.of(workHoursMapper.toDTO(saved));
     }
 
     public Optional<WorkHoursDTO> updateWorkHours(Integer id, WorkHoursRequest request) {
@@ -134,7 +135,7 @@ public class WorkHoursService {
         // Zapisanie zmian
         WorkHours updatedWorkHours = workHoursRepository.save(workHours);
 
-        return Optional.of(convertToDTO(updatedWorkHours));
+        return Optional.of(workHoursMapper.toDTO(updatedWorkHours));
     }
 
     public boolean deleteWorkHours(Integer id) {
@@ -160,45 +161,16 @@ public class WorkHoursService {
         return true;
     }
 
-    /**
-     * Sprawdza czy wpis godzin pracy o podanym ID istnieje
-     * @param id ID wpisu godzin pracy
-     * @return true jeśli wpis istnieje, false w przeciwnym przypadku
-     */
     public boolean existsById(Integer id) {
         return workHoursRepository.existsById(id);
     }
 
-    /**
-     * Zwraca komunikat błędu dla nieistniejącego wpisu godzin pracy
-     * @param id ID wpisu godzin pracy
-     * @return komunikat błędu
-     */
     public String getWorkHoursNotFoundMessage(Integer id) {
         return "Work hours entry with id " + id + " not found";
     }
 
-    /**
-     * Zwraca komunikat błędu dla nieistniejącego użytkownika
-     * @param userId ID użytkownika
-     * @return komunikat błędu
-     */
     public String getUserNotFoundMessage(Integer userId) {
         return "User with id " + userId + " not found";
     }
 
-    // Helper method to convert Entity to DTO
-    // TODO: use here DozerMapper or MapStruct for better performance and maintainability
-    private WorkHoursDTO convertToDTO(WorkHours workHours) {
-        WorkHoursDTO dto = new WorkHoursDTO();
-        dto.setId(workHours.getId());
-        dto.setUserId(workHours.getUser().getId());
-        dto.setUsername(workHours.getUser().getUsername());
-        dto.setWorkDate(workHours.getWorkDate());
-        dto.setHoursWorked(workHours.getHoursWorked());
-        dto.setComment(workHours.getComment());
-        dto.setCreatedAt(workHours.getCreatedAt());
-        dto.setUpdatedAt(workHours.getUpdatedAt());
-        return dto;
-    }
 }
