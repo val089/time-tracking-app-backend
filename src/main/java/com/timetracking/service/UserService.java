@@ -80,17 +80,13 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public boolean deleteUser(Integer id) {
-
+    public void deleteUser(Integer id) {
         if (!userRepository.existsById(id)) {
-            return false;
+            throw new EntityNotFoundException("User with id " + id + " not found");
         }
 
         log.info("Deleting user with id: {}", id);
         userRepository.deleteById(id);
-
-        return true;
-
     }
 
 }
