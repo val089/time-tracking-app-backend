@@ -1,6 +1,8 @@
 package com.timetracking.service;
 
 import com.timetracking.entity.Role;
+import com.timetracking.exception.BusinessRuleViolationException;
+import com.timetracking.exception.EntityNotFoundException;
 import com.timetracking.repository.RoleRepository;
 import com.timetracking.security.ERole;
 
@@ -23,7 +25,8 @@ public class RoleService {
     }
 
     public Role findById(Integer id) {
-        return roleRepository.findById(id).orElse(null);
+        return roleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Role with id " + id + " not found"));
     }
 
     public Role saveRole(Role role) {
@@ -31,7 +34,7 @@ public class RoleService {
 
         if(existsByName) {
             log.warn("Role with name {} already exists", role.getName());
-            return null; // or throw an exception
+            throw new BusinessRuleViolationException("Role with name '" + role.getName() + "' already exists");
         }
 
         log.info("Saving new role {} to the database", role.getName());
@@ -39,17 +42,12 @@ public class RoleService {
     }
 
     public boolean deleteRole(Integer id) {
-        Role role = roleRepository.findById(id).orElse(null);
+        Role role = roleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Role with id " + id + " not found"));
 
-        if (role == null) {
-            log.warn("Role with id {} not found for deletion", id);
-            return false;
-        }
-        
-        // Prevent deletion of ROLE_ADMIN and ROLE_USER
         if (ERole.ROLE_ADMIN.name().equals(role.getName()) || ERole.ROLE_USER.name().equals(role.getName())) {
             log.warn("Attempted to delete a protected role: {}", role.getName());
-            return false;
+            throw new BusinessRuleViolationException("Cannot delete protected role: " + role.getName());
         }
 
         log.info("Deleting role with id: {} and name: {}", id, role.getName());

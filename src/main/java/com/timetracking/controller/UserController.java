@@ -20,9 +20,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
-
-
-
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -40,44 +37,35 @@ public class UserController {
         return ResponseEntity.ok(userDTOs);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDTO> getUserById(@PathVariable Integer id) {
+        User user = userService.getUserById(id);
+        UserDTO userDTO = userMapper.toDTO(user);
+        return ResponseEntity.ok(userDTO);
+    }
+
     @PostMapping("/role/addtouser/{id}")
-    public ResponseEntity<?> addRoleToUser(@PathVariable Integer id, @RequestBody Role role) {
-        try {
-            User updatedUser = userService.addRoleToUser(id, role.getName());
-            UserDTO userDTO = userMapper.toDTO(updatedUser);
-            return ResponseEntity.ok(userDTO);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Błąd: " + e.getMessage());
-        }
+    public ResponseEntity<UserDTO> addRoleToUser(@PathVariable Integer id, @RequestBody Role role) {
+        User updatedUser = userService.addRoleToUser(id, role.getName());
+        UserDTO userDTO = userMapper.toDTO(updatedUser);
+        return ResponseEntity.ok(userDTO);
     }
 
     @PostMapping("/role/deletefromuser/{id}")
-    public ResponseEntity<?> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
-        try {
-            User updatedUser = userService.deleteRoleFromUser(id, role.getName());
-            UserDTO userDTO = userMapper.toDTO(updatedUser);
-            return ResponseEntity.ok(userDTO);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Błąd: " + e.getMessage());
-        }
+    public ResponseEntity<UserDTO> deleteRoleFromUser(@PathVariable Integer id, @RequestBody Role role) {
+        User updatedUser = userService.deleteRoleFromUser(id, role.getName());
+        UserDTO userDTO = userMapper.toDTO(updatedUser);
+        return ResponseEntity.ok(userDTO);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> editUser(@PathVariable Integer id, @RequestBody UserDTO userDetails) {
-        try {
-            // Konwertuj DTO na Entity
-            User userEntity = userMapper.toEntity(userDetails);
-            userEntity.setId(id); // Upewnij się, że ID jest ustawione
-            
-            User updatedUser = userService.editUser(id, userEntity);
-            UserDTO userDTO = userMapper.toDTO(updatedUser);
-            return ResponseEntity.ok(userDTO);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Błąd: " + e.getMessage());
-        }
+    public ResponseEntity<UserDTO> editUser(@PathVariable Integer id, @RequestBody UserDTO userDetails) {
+        User userEntity = userMapper.toEntity(userDetails);
+        userEntity.setId(id);
+        
+        User updatedUser = userService.editUser(id, userEntity);
+        UserDTO userDTO = userMapper.toDTO(updatedUser);
+        return ResponseEntity.ok(userDTO);
     }
 
     @DeleteMapping("/{id}")
