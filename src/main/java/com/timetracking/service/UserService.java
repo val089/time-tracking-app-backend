@@ -3,12 +3,12 @@ package com.timetracking.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.http.HttpStatus;
-// import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.timetracking.entity.Role;
 import com.timetracking.entity.User;
+import com.timetracking.exception.BusinessRuleViolationException;
+import com.timetracking.exception.EntityNotFoundException;
 import com.timetracking.repository.RoleRepository;
 import com.timetracking.repository.UserRepository;
 import com.timetracking.security.ERole;
@@ -29,24 +29,19 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public Role saveRole(Role role) {
-        log.info("Saving new role {} to the database", role.getName());
-        return roleRepository.save(role);
-    }
-
     public User addRoleToUser(Integer id, String roleName) {
         User user = userRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));
+        .orElseThrow(() -> new EntityNotFoundException("User with id " + id + " not found"));
 
         boolean isRoleExistsInUser = user.getRoles().stream()
                 .anyMatch(role -> role.getName().equals(roleName));
 
         if (isRoleExistsInUser) {
-            throw new RuntimeException("Role with name " + roleName + " already exists in user with id " + id);
+            throw new BusinessRuleViolationException("Role '" + roleName + "' already exists for user with id " + id);
         }
 
         Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new RuntimeException("Role not found with name: " + roleName));
+                .orElseThrow(() -> new EntityNotFoundException("Role with name '" + roleName + "' not found"));
         user.getRoles().add(role);
         return userRepository.save(user);
     }
@@ -54,22 +49,22 @@ public class UserService {
     public User deleteRoleFromUser(Integer id, String roleName) {
         if (ERole.ROLE_ADMIN.name().equals(roleName) || ERole.ROLE_USER.name().equals(roleName)) {
             log.warn("Attempted to delete a protected role: {}", roleName);
-            throw new RuntimeException("Attempted to delete a protected role: " + roleName);
+            throw new BusinessRuleViolationException("Cannot delete protected role: " + roleName);
         }
 
         log.info("Deleting role {} from user id {}", roleName, id);
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User with id {} not found" + id));
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + id + " not found"));
         Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new RuntimeException("Role not found with name: " + roleName));
+                .orElseThrow(() -> new EntityNotFoundException("Role with name '" + roleName + "' not found"));
         user.getRoles().remove(role);
         return userRepository.save(user);
     }
 
-    public User getUserByUsername(String username) {
-    log.info("Fetching user by username: {}", username);
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found with username: " + username));
+    public User getUserById(Integer id) {
+        log.info("Fetching user by id: {}", id);
+        return userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + id + " not found"));
     }
 
     public User editUser(Integer id, User userDetails) {
@@ -77,7 +72,7 @@ public class UserService {
         log.info("Editing user with id: {}", id);
 
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + id + " not found"));
 
         user.setUsername(userDetails.getUsername());
         user.setEmail(userDetails.getEmail());
@@ -97,4 +92,5 @@ public class UserService {
         return true;
 
     }
+
 }

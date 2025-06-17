@@ -51,7 +51,7 @@ public class RoleController {
             return ResponseEntity.ok(savedRoleDTO);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Błąd: " + e.getMessage());
+                    .body(e.getMessage());
         }
     }
 

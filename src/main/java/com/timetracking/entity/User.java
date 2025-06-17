@@ -56,7 +56,6 @@ public class User {
         this.password = password;
     }
 
-    // Helper methods
     public void addRole(Role role) {
         this.roles.add(role);
     }
