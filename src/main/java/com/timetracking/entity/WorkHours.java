@@ -19,15 +19,15 @@ public class WorkHours {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY) // Wiele wpisów godzin należy do jednego użytkownika; LAZY - User ładowany tylko gdy potrzebny (optymalizacja)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @Column(name = "work_date", nullable = false)
-    private LocalDate workDate;
+    private LocalDate workDate; // data bez czasu
 
     @Column(name = "hours_worked", nullable = false, precision = 4, scale = 2)
-    private BigDecimal hoursWorked;
+    private BigDecimal hoursWorked; // BigDecimal - precyzyjne liczby dziesiętne dla godzin
 
     @Column(name = "comment")
     private String comment;
@@ -36,7 +36,7 @@ public class WorkHours {
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    private LocalDateTime updatedAt; // data z czasem
 
     public WorkHours(User user, LocalDate workDate, BigDecimal hoursWorked) {
         this.user = user;
