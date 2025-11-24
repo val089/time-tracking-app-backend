@@ -7,8 +7,13 @@ spring:
     password: admin
   jpa:
     hibernate:
-      ddl-auto: validate
-    show-sql: true
+      # validate: # Tylko sprawdza czy struktura się zgadza (nie tworzy nic)
+      # create:   # Usuwa i tworzy wszystko od nowa (NIEBEZPIECZNE!)
+      # update:   # Tworzy nowe tabele, aktualizuje kolumny (BEZPIECZNE)
+      # create-drop: # create + drop na końcu (tylko do testów)
+
+      ddl-auto: update # Tworzy nowe tabele i aktualizuje istniejące
+    show-sql: true # Pokazuje SQL w konsoli
     properties:
       '[hibernate.format_sql]': true
   # Security is now enabled and configured in WebSecurityConfig class

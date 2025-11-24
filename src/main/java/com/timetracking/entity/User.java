@@ -41,9 +41,9 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER) // EAGER - ładuj role razem z użytkownikiem
     @JoinTable(
-        name = "user_roles",
+        name = "user_roles", // tabela pośrednicząca
         joinColumns = @JoinColumn(name = "user_id"),
         inverseJoinColumns = @JoinColumn(name = "role_id")
     )
